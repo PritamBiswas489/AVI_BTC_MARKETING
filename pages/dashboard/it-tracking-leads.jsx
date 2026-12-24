@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
 import { Card, Th, Td } from "../../components/ui";
 import { API_URL } from "../../enviroment";
+import { authHeaders } from "../../lib/auth";
 
 /* ---------------- constants ---------------- */
 
@@ -224,7 +225,7 @@ async function fetchLeads(query) {
   const res = await fetch(`${API_URL}${ENDPOINT}?${params.toString()}`, {
     method: "GET",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
   });
   const body = await res.json();
   if (!res.ok || body?.success === false) {
@@ -246,7 +247,7 @@ async function exportLeadsXlsx(query, onProgress) {
   const res = await fetch(`${API_URL}${EXPORT_ENDPOINT}?${params.toString()}`, {
     method: "GET",
     credentials: "same-origin",
-    headers: { Accept: "text/event-stream" },
+    headers: authHeaders({ Accept: "text/event-stream" }),
   });
   if (!res.ok || !res.body) throw new Error(`Export failed (${res.status})`);
 
@@ -350,12 +351,18 @@ export default function TrackingLeadsPage() {
       setExportPercent(0);
       // exports the filters currently applied (the last Search), not unsaved draft edits
       const { downloadUrl } = await exportLeadsXlsx(query, (percent) => setExportPercent(percent));
+      // A plain link click can't send the Bearer token, so fetch the file and save it from a blob URL.
+      const fileRes = await fetch(downloadUrl, { headers: authHeaders() });
+      if (!fileRes.ok) throw new Error(`Download failed (${fileRes.status})`);
+      const fileName = /filename="?([^";]+)"?/.exec(fileRes.headers.get("Content-Disposition") || "")?.[1];
+      const blobUrl = URL.createObjectURL(await fileRes.blob());
       const a = document.createElement("a");
-      a.href = downloadUrl;
-      a.download = "";
+      a.href = blobUrl;
+      a.download = fileName || "it-tracking-leads.xlsx";
       document.body.appendChild(a);
       a.click();
       a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     } catch (err) {
       alert(err.message || "Export failed");
     } finally {

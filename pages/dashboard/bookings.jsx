@@ -5,6 +5,7 @@ import { Card, KPIGrid, Donut, Th, Td, CustomTooltip } from "../../components/ui
 import { axisStyle } from "../../lib/data";
 import { useFilters } from "../../context/FilterContext";
 import { API_URL } from "../../enviroment";
+import { authHeaders } from "../../lib/auth";
 
 /* ---------------- formatting helpers ---------------- */
 
@@ -52,7 +53,7 @@ async function fetchBookingsSales({ source, dateRange } = {}) {
 
   const res = await fetch(`${API_URL}/api/bookings-sales?${queryParams.toString()}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
   });
   const body = await res.json();
   if (!res.ok || !body.success) {

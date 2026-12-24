@@ -4,6 +4,7 @@ import DashboardLayout from "../../components/DashboardLayout";
 import { Card, KPIGrid, Donut, Th, Td, StatusPill, CustomTooltip } from "../../components/ui";
 import { axisStyle } from "../../lib/data";
 import { API_URL } from "../../enviroment";
+import { authHeaders } from "../../lib/auth";
 import { useFilters } from "../../context/FilterContext";
 
 /* ---------------------------------------------------------------
@@ -23,7 +24,7 @@ async function fetchLeadsDashboard({ startDate, endDate, recentLeadsLimit =20, s
     if (source) params.set("source", source);
     const url = `${API_URL}/api/lead-statistics/dashboard?${params.toString()}`;
     console.log("Fetching leads dashboard from:", url);
-    const res = await fetch(url, { signal });
+    const res = await fetch(url, { signal, headers: authHeaders() });
     const body = await res.json().catch(() => null);
 
     if (!res.ok || !body?.success) {

@@ -5,6 +5,7 @@ import { Card, KPIGrid, Donut, Th, Td, CustomTooltip } from "../../components/ui
 import { axisStyle } from "../../lib/data";
 import { useFilters } from "../../context/FilterContext";
 import { API_URL } from "../../enviroment";
+import { authHeaders } from "../../lib/auth";
 
 /* ---------------- formatting helpers ---------------- */
 
@@ -58,9 +59,9 @@ async function fetchJson(url, options = {}) {
  
   const res = await fetch(`${API_URL}${fullUrl}`, {
     method: "GET",
-    headers: {
+    headers: authHeaders({
       "Content-Type": "application/json",
-    },
+    }),
     // body: JSON.stringify(options),
   });
   const body = await res.json();

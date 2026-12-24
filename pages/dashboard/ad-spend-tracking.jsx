@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "../../components/DashboardLayout";
 import { Card, Th, Td } from "../../components/ui";
 import { API_URL } from "../../enviroment";
+import { authHeaders } from "../../lib/auth";
 
 /* ---------------- constants ---------------- */
 
@@ -154,7 +155,7 @@ async function fetchAdSpendTrack(query) {
   const res = await fetch(`${API_URL}${ENDPOINT}?${params.toString()}`, {
     method: "GET",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
   });
   const body = await res.json();
   if (!res.ok || body?.success === false) {

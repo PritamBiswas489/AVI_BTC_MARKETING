@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import { authHeaders } from "../lib/auth";
 
 /**
  * Generic "cost allocation" data table with server-side pagination,
@@ -72,6 +73,7 @@ export default function CostAllocationTable({
         const response = await fetch(`${endpoint}?${qs}`, {
           method: "GET",
           credentials: "same-origin",
+          headers: authHeaders(),
         });
 
         const result = await response.json();
@@ -145,6 +147,7 @@ export default function CostAllocationTable({
         const response = await fetch(`${endpoint}?${qs}`, {
           method: "GET",
           credentials: "same-origin",
+          headers: authHeaders(),
         });
         const result = await response.json();
         if (!response.ok || !result || result.success === false) {

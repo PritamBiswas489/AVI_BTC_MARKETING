@@ -1,16 +1,15 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import {
-  AUTH_STORAGE_KEY,
-  clearAuthCookie,
-  hasAuthCookie,
-  isValidCredential,
-  setAuthCookie,
+  clearSession,
+  getAccessToken,
+  loginMarketingAdmin,
+  saveSession,
 } from "../lib/auth";
 
 const AuthContext = createContext({
   loggedIn: false,
   ready: false,
-  login: () => false,
+  login: async () => false,
   logout: () => {},
 });
 
@@ -19,36 +18,26 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   // Restore session on first load so a page refresh on a dashboard route doesn't kick the user out.
+  // A missing or expired token means the session is over, so clear the auth cookie too.
   useEffect(() => {
-    const stored = typeof window !== "undefined" && window.localStorage.getItem(AUTH_STORAGE_KEY);
-    const authenticated = stored === "true" || hasAuthCookie();
+    const authenticated = Boolean(getAccessToken());
+    if (!authenticated) clearSession();
     setLoggedIn(authenticated);
-    if (authenticated && typeof window !== "undefined") {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, "true");
-      setAuthCookie();
-    }
     setReady(true);
   }, []);
 
-  const login = (username, password) => {
-    if (!isValidCredential(username, password)) {
-      return false;
-    }
+  const login = async (username, password) => {
+    const session = await loginMarketingAdmin(username, password);
+    saveSession(session);
     setLoggedIn(true);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, "true");
-      setAuthCookie();
-    }
     return true;
   };
 
   const logout = () => {
     setLoggedIn(false);
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      clearAuthCookie();
-    }
+    clearSession();
   };
+
 
   return (
     <AuthContext.Provider value={{ loggedIn, ready, login, logout }}>

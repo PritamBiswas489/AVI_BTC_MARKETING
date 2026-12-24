@@ -4,7 +4,6 @@ import Head from "next/head";
 import Image from "next/image";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { STATIC_PASSWORD, STATIC_USERNAME } from "../lib/auth";
 
 function RouteMap() {
   const pts = [[40, 220], [130, 120], [230, 170], [320, 70], [400, 140], [470, 60]];
@@ -34,14 +33,14 @@ export default function LoginPage() {
     }
   }, [ready, loggedIn, router]);
 
-  const handleLogin = () => {
-    const ok = login(username, pw);
-    if (!ok) {
-      setError("Invalid username or password");
-      return;
+  const handleLogin = async () => {
+    try {
+      await login(username, pw);
+      setError("");
+      router.push("/dashboard/overview");
+    } catch (err) {
+      setError(err.message || "Invalid username or password");
     }
-    setError("");
-    router.push("/dashboard/overview");
   };
 
   if (!ready || loggedIn) return null;
